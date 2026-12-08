@@ -1839,3 +1839,55 @@ p {
     transition-duration: 0.01ms !important;
   }
 }
+
+.service-guide-section .service-intro {
+  margin-bottom: 0;
+}
+
+.service-guide-block {
+  margin-top: 32px;
+}
+
+.service-guide-block h3 {
+  margin: 0 0 10px;
+  font-size: 1.25rem;
+}
+
+.service-guide-block ul {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.error-code-table-wrap {
+  max-width: 820px;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.error-code-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.98rem;
+}
+
+.error-code-table th,
+.error-code-table td {
+  padding: 10px 14px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--line);
+}
+
+.error-code-table th {
+  background: var(--surface);
+  font-weight: 700;
+}
+
+.error-code-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.error-code-table td:nth-child(2) {
+  white-space: nowrap;
+}

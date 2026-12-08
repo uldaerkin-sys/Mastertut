@@ -16,6 +16,7 @@ import { ServiceIcon } from "@/components/service-icon";
 import { TrackedLink } from "@/components/tracked-links";
 import { getWhatsappUrl, siteConfig } from "@/config/site";
 import { serviceBySlug, services } from "@/data/services";
+import { serviceGuides } from "@/data/service-guides";
 import type { ServiceAudience } from "@/data/services";
 
 const diagnosticPrice: Record<ServiceAudience, number> = {
@@ -109,6 +110,8 @@ export default async function ServicePage({ params }: Props) {
   const diagnostic = diagnosticPrice[service.audience];
   const repairFrom = repairFromPrice[service.slug] ?? null;
   const workLabel = service.slug.startsWith("ustanovka") ? "Установка" : "Ремонт";
+  const guide = serviceGuides[service.slug];
+  const faq = [...service.faq, ...(guide?.extraFaq ?? [])];
   const relatedServices = service.relatedSlugs
     .map((relatedSlug) => serviceBySlug.get(relatedSlug))
     .filter((item) => item !== undefined);
@@ -167,7 +170,7 @@ export default async function ServicePage({ params }: Props) {
       },
       {
         "@type": "FAQPage",
-        mainEntity: service.faq.map((item) => ({
+        mainEntity: faq.map((item) => ({
           "@type": "Question",
           name: item.question,
           acceptedAnswer: {
@@ -292,6 +295,58 @@ export default async function ServicePage({ params }: Props) {
         </div>
       </section>
 
+      {guide ? (
+        <section className="section service-guide-section">
+          <div className="container service-intro">
+            <span className="section-label">Подробно</span>
+            <h2>{guide.heading}</h2>
+            {guide.sections.map((section) => (
+              <div key={section.heading} className="service-guide-block">
+                <h3>{section.heading}</h3>
+                {section.paragraphs.map((paragraph) => (
+                  <p key={paragraph}>{paragraph}</p>
+                ))}
+                {section.items ? (
+                  <ul>
+                    {section.items.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+                ) : null}
+              </div>
+            ))}
+            {guide.errorCodes ? (
+              <div className="service-guide-block">
+                <h3>{guide.errorCodesHeading ?? "Коды ошибок"}</h3>
+                <div className="error-code-table-wrap">
+                  <table className="error-code-table">
+                    <thead>
+                      <tr>
+                        <th scope="col">Марка</th>
+                        <th scope="col">Код</th>
+                        <th scope="col">Что означает</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {guide.errorCodes.map((row) => (
+                        <tr key={`${row.brand}-${row.code}`}>
+                          <td>{row.brand}</td>
+                          <td>
+                            <strong>{row.code}</strong>
+                          </td>
+                          <td>{row.meaning}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                {guide.errorCodesNote ? <p>{guide.errorCodesNote}</p> : null}
+              </div>
+            ) : null}
+          </div>
+        </section>
+      ) : null}
+
       <section className="section service-price-section">
         <div className="container service-price-grid">
           <div>
@@ -356,7 +411,7 @@ export default async function ServicePage({ params }: Props) {
             </p>
           </div>
           <div className="faq-list">
-            {service.faq.map((item) => (
+            {faq.map((item) => (
               <details key={item.question}>
                 <summary>{item.question}</summary>
                 <p>{item.answer}</p>
