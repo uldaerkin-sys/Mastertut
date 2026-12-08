@@ -1,3 +1,8 @@
+function normalizeSiteUrl(url: string) {
+  const trimmed = url.replace(/\/$/, "");
+  return trimmed.replace(/^https?:\/\/mastertut\.kz$/i, "https://www.mastertut.kz");
+}
+
 export const siteConfig = {
   name: "MasterTut",
   shortName: "MasterTut",
@@ -10,8 +15,11 @@ export const siteConfig = {
   whatsappDigits: "77773426900",
   city: "Алматы",
   serviceArea: "Алматы и Алматинская область",
-  siteUrl:
-    process.env.NEXT_PUBLIC_SITE_URL ?? "https://mastertut.kz",
+  // Сайт открывается по адресу с www (mastertut.kz перенаправляет на www),
+  // поэтому canonical, sitemap и разметка тоже должны указывать на www.
+  siteUrl: normalizeSiteUrl(
+    process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.mastertut.kz",
+  ),
   email: process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "",
   defaultWhatsappText:
     "Здравствуйте! Нужен ремонт или установка техники в Алматы или Алматинской области. Подскажите, пожалуйста, ближайшее время выезда.",
