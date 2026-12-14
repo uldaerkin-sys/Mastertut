@@ -68,6 +68,30 @@ function seoTitle(service: { slug: string; title: string; audience: ServiceAudie
   return price ? `${withHome} — от ${formatTenge(price)}` : withHome;
 }
 
+// Условия, общие для всех страниц (подтверждены владельцем сайта).
+const arrivalText =
+  "По Алматы мастер приезжает не позже чем через 60 минут после звонка. В Алматинскую область — по договоренности.";
+
+const commonFaq: Record<ServiceAudience, { question: string; answer: string }[]> = {
+  home: [
+    {
+      question: "Как быстро приедет мастер?",
+      answer: arrivalText,
+    },
+  ],
+  business: [
+    {
+      question: "Как быстро приедет мастер?",
+      answer: `${arrivalText} Если из-за поломки стоит кухня или бар, скажите об этом при звонке.`,
+    },
+    {
+      question: "Работаете с ТОО и ИП? Есть документы для бухгалтерии?",
+      answer:
+        "Да. Работаем по договору, оплата наличными или по безналичному расчету, выдаем акт выполненных работ (АВР) и электронный счет-фактуру (ЭСФ).",
+    },
+  ],
+};
+
 const brandsByAudience: Record<ServiceAudience, string> = {
   home: "Samsung, LG, Bosch, Siemens, Electrolux, AEG, Indesit, Hotpoint-Ariston, Beko, Haier, Hisense, Midea, Gorenje, Miele, Whirlpool, Liebherr, Atlant, Candy, Zanussi, Kuppersberg, Weissgauff, Artel и другими",
   business:
@@ -121,7 +145,11 @@ export default async function ServicePage({ params }: Props) {
   const repairFrom = repairFromPrice[service.slug] ?? null;
   const workLabel = service.slug.startsWith("ustanovka") ? "Установка" : "Ремонт";
   const guide = serviceGuides[service.slug];
-  const faq = [...service.faq, ...(guide?.extraFaq ?? [])];
+  const faq = [
+    ...service.faq,
+    ...(guide?.extraFaq ?? []),
+    ...commonFaq[service.audience],
+  ];
   const relatedArticles = articles
     .filter((article) => article.serviceSlug === service.slug)
     .slice(0, 4);
@@ -220,6 +248,7 @@ export default async function ServicePage({ params }: Props) {
                 {repairFrom
                   ? ` · ${workLabel} — от ${formatTenge(repairFrom)}`
                   : ""}
+                {" · Приезд по Алматы — до 60 минут"}
               </p>
               <div className="hero-actions">
                 <Link href="#service-request" className="button button-primary">
@@ -374,6 +403,12 @@ export default async function ServicePage({ params }: Props) {
                 </>
               ) : null}
             </p>
+            {service.audience === "business" ? (
+              <p>
+                <strong>Для ТОО и ИП:</strong> работаем по договору, выдаем АВР
+                и ЭСФ, оплата наличными или по безналичному расчету.
+              </p>
+            ) : null}
             <p>
               Запчасти оплачиваются отдельно. Точную цену мастер называет
               после диагностики, до начала работ. Она зависит от следующего:
