@@ -280,6 +280,12 @@ export default function Home() {
           >
             {[
               {
+                service: "Ремонт холодильника в ресторане",
+                author: "Елена",
+                source: "отзыв в WhatsApp",
+                text: "Мне нужно было починить холодильник в тот же день, и они смогли найти для меня время в своем графике и снова запустить наш холодильник. Они вовремя приехали в мой ресторан и помогли устранить проблему. Техник был опрятным парнем, и сделал всё возможное, чтобы объяснить мне, что именно случилось с холодильником и как всё устроено.",
+              },
+              {
                 service: "Ремонт холодильника",
                 text: "Сделали мой холодильник, дали гарантию на 1 год.",
               },
@@ -309,7 +315,9 @@ export default function Home() {
                   «{review.text}»
                 </blockquote>
                 <figcaption style={{ opacity: 0.7, fontSize: "0.95rem" }}>
-                  Клиент · {review.service}
+                  {"author" in review && review.author ? review.author : "Клиент"} ·{" "}
+                  {review.service}
+                  {"source" in review && review.source ? ` · ${review.source}` : ""}
                 </figcaption>
               </figure>
             ))}

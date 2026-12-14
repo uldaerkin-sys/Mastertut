@@ -357,6 +357,14 @@ export default async function ServicePage({ params }: Props) {
                 ) : null}
               </div>
             ))}
+            {guide.review ? (
+              <figure className="service-guide-block service-review">
+                <blockquote>«{guide.review.text}»</blockquote>
+                <figcaption>
+                  {guide.review.author} · {guide.review.source}
+                </figcaption>
+              </figure>
+            ) : null}
             {guide.errorCodes ? (
               <div className="service-guide-block">
                 <h3>{guide.errorCodesHeading ?? "Коды ошибок"}</h3>

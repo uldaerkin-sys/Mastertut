@@ -19,6 +19,8 @@ export type ServiceGuide = {
   errorCodesNote?: string;
   errorCodes?: ErrorCode[];
   extraFaq?: ServiceFaq[];
+  /** Настоящий отзыв клиента (только подтвержденные владельцем). */
+  review?: { text: string; author: string; source: string };
 };
 
 const prepareHome: GuideSection = {
@@ -337,6 +339,11 @@ export const serviceGuides: Record<string, ServiceGuide> = {
   },
 
   "remont-promyshlennyh-holodilnikov": {
+    review: {
+      text: "Мне нужно было починить холодильник в тот же день, и они смогли найти для меня время в своем графике и снова запустить наш холодильник. Они вовремя приехали в мой ресторан и помогли устранить проблему. Техник был опрятным парнем, и сделал всё возможное, чтобы объяснить мне, что именно случилось с холодильником и как всё устроено.",
+      author: "Елена, ресторан",
+      source: "отзыв в WhatsApp",
+    },
     heading: "Ремонт промышленного холодильного оборудования: частые неисправности",
     sections: [
       {
