@@ -101,6 +101,14 @@ export default function Home() {
               <Check aria-hidden="true" />
               Выезд по Алматы и области
             </li>
+            <li>
+              <Check aria-hidden="true" />
+              Приезд по Алматы — до 60 минут
+            </li>
+            <li>
+              <Check aria-hidden="true" />
+              Для бизнеса: договор, АВР, ЭСФ
+            </li>
           </ul>
         </div>
       </section>
