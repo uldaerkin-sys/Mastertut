@@ -1891,3 +1891,24 @@ p {
 .error-code-table td:nth-child(2) {
   white-space: nowrap;
 }
+
+.service-review {
+  max-width: 820px;
+  margin-left: 0;
+  margin-right: 0;
+  padding: 20px 24px;
+  border-left: 4px solid var(--line);
+  background: var(--surface);
+  border-radius: 8px;
+}
+
+.service-review blockquote {
+  margin: 0 0 8px;
+  font-size: 1.05rem;
+  line-height: 1.6;
+}
+
+.service-review figcaption {
+  opacity: 0.75;
+  font-size: 0.95rem;
+}
