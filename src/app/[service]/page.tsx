@@ -17,6 +17,7 @@ import { TrackedLink } from "@/components/tracked-links";
 import { getWhatsappUrl, siteConfig } from "@/config/site";
 import { serviceBySlug, services } from "@/data/services";
 import { serviceGuides } from "@/data/service-guides";
+import { articles } from "@/data/articles";
 import type { ServiceAudience } from "@/data/services";
 
 const diagnosticPrice: Record<ServiceAudience, number> = {
@@ -58,8 +59,17 @@ function pageTitle(service: { title: string; audience: ServiceAudience }) {
     : service.title;
 }
 
+// Короткий title для вкладки и выдачи Google (H1 на странице остается полным).
+function seoTitle(service: { slug: string; title: string; audience: ServiceAudience }) {
+  const base = service.title.replace(" и Алматинской области", "");
+  const withHome =
+    service.audience === "home" ? base.replace(" в Алматы", " на дому в Алматы") : base;
+  const price = repairFromPrice[service.slug];
+  return price ? `${withHome} — от ${formatTenge(price)}` : withHome;
+}
+
 const brandsByAudience: Record<ServiceAudience, string> = {
-  home: "Samsung, LG, Bosch, Siemens, Electrolux, Indesit, Ariston, Beko, Haier, Midea, Gorenje, Miele, Whirlpool, Atlant и другими",
+  home: "Samsung, LG, Bosch, Siemens, Electrolux, AEG, Indesit, Hotpoint-Ariston, Beko, Haier, Hisense, Midea, Gorenje, Miele, Whirlpool, Liebherr, Atlant, Candy, Zanussi, Kuppersberg, Weissgauff, Artel и другими",
   business:
     "Rational, Unox, Electrolux Professional, Hoshizaki, Scotsman, Brema, Frymaster, Hobart, Winterhalter, Polair, Carboma и другими",
 };
@@ -83,13 +93,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 
   return {
-    title: pageTitle(service),
+    title: seoTitle(service),
     description: service.metaDescription,
     alternates: {
       canonical: `/${service.slug}`,
     },
     openGraph: {
-      title: pageTitle(service),
+      title: seoTitle(service),
       description: service.metaDescription,
       url: `/${service.slug}`,
       type: "website",
@@ -112,6 +122,9 @@ export default async function ServicePage({ params }: Props) {
   const workLabel = service.slug.startsWith("ustanovka") ? "Установка" : "Ремонт";
   const guide = serviceGuides[service.slug];
   const faq = [...service.faq, ...(guide?.extraFaq ?? [])];
+  const relatedArticles = articles
+    .filter((article) => article.serviceSlug === service.slug)
+    .slice(0, 4);
   const relatedServices = service.relatedSlugs
     .map((relatedSlug) => serviceBySlug.get(relatedSlug))
     .filter((item) => item !== undefined);
@@ -400,6 +413,23 @@ export default async function ServicePage({ params }: Props) {
           </div>
         </div>
       </section>
+
+      {relatedArticles.length > 0 ? (
+        <section className="section">
+          <div className="container service-intro">
+            <span className="section-label">Полезные статьи</span>
+            <h2>Разобраться в поломке до приезда мастера</h2>
+            {relatedArticles.map((article) => (
+              <div key={article.slug} className="service-guide-block">
+                <h3>
+                  <Link href={`/stati/${article.slug}`}>{article.title}</Link>
+                </h3>
+                <p>{article.excerpt}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+      ) : null}
 
       <section className="section faq-section">
         <div className="container faq-grid">

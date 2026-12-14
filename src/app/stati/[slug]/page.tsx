@@ -27,13 +27,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 
   return {
-    title: article.title,
+    title: article.seoTitle ?? article.title,
     description: article.metaDescription,
     alternates: {
       canonical: `/stati/${article.slug}`,
     },
     openGraph: {
-      title: article.title,
+      title: article.seoTitle ?? article.title,
       description: article.metaDescription,
       url: `/stati/${article.slug}`,
       type: "article",
