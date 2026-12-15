@@ -53,7 +53,59 @@ function formatTenge(value: number) {
   return `${String(value).replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0")}\u00a0₸`;
 }
 
-function pageTitle(service: { title: string; audience: ServiceAudience }) {
+// Точечные SEO-настройки для отдельных страниц (главный запрос страницы).
+type LocalSeo = {
+  seoTitle?: string;
+  h1?: string;
+  metaDescription?: string;
+  districts?: {
+    heading: string;
+    intro: string;
+    items: { name: string; places: string }[];
+    region: string;
+  };
+  // Только реальные выезды мастера: текст и фото от владельца сайта.
+  cases?: {
+    title: string;
+    district: string;
+    problem: string;
+    work: string;
+    result: string;
+    image?: string;
+    imageAlt?: string;
+  }[];
+};
+
+const localSeo: Record<string, LocalSeo> = {
+  "remont-holodilnikov": {
+    seoTitle: "Ремонт холодильников в Алматы на дому — от 10 000 ₸",
+    h1: "Ремонт холодильников в Алматы на дому и в Алматинской области",
+    metaDescription:
+      "Ремонт холодильников в Алматы на дому: не морозит, течет, шумит, намерзает лед, No Frost. Выезд по всем районам Алматы за 60 минут, диагностика 3 000 ₸, ремонт от 10 000 ₸, гарантия до 1 года.",
+    districts: {
+      heading: "Ремонт холодильников в Алматы",
+      intro:
+        "Мастер выезжает по всему городу. По Алматы приезжаем не позже чем через 60 минут после звонка. Назовите при звонке район или микрорайон — так проще согласовать время.",
+      items: [
+        { name: "Бостандыкский район", places: "Орбита, Коктем, Алмагуль и соседние микрорайоны" },
+        { name: "Ауэзовский район", places: "Аксай, Мамыр, Жетысу, Таугуль" },
+        { name: "Алмалинский район", places: "центр города" },
+        { name: "Медеуский район", places: "Самал и соседние кварталы" },
+        { name: "Жетысуский район", places: "Айнабулак, Кулагер" },
+        { name: "Турксибский район", places: "Жулдыз, Кайрат" },
+        { name: "Алатауский район", places: "Шанырак, Алгабас" },
+        { name: "Наурызбайский район", places: "Калкаман, Шугыла" },
+      ],
+      region:
+        "Алматинская область: Каскелен, Талгар, Есик, Конаев (Капшагай), Отеген батыр, Боралдай, Байсерке и другие поселки рядом с городом — время выезда согласуем по телефону.",
+    },
+    cases: [],
+  },
+};
+
+function pageTitle(service: { slug: string; title: string; audience: ServiceAudience }) {
+  const custom = localSeo[service.slug]?.h1;
+  if (custom) return custom;
   return service.audience === "home"
     ? service.title.replace(" в Алматы", " на дому в Алматы")
     : service.title;
@@ -61,6 +113,8 @@ function pageTitle(service: { title: string; audience: ServiceAudience }) {
 
 // Короткий title для вкладки и выдачи Google (H1 на странице остается полным).
 function seoTitle(service: { slug: string; title: string; audience: ServiceAudience }) {
+  const custom = localSeo[service.slug]?.seoTitle;
+  if (custom) return custom;
   const base = service.title.replace(" и Алматинской области", "");
   const withHome =
     service.audience === "home" ? base.replace(" в Алматы", " на дому в Алматы") : base;
@@ -116,15 +170,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     return {};
   }
 
+  const description = localSeo[service.slug]?.metaDescription ?? service.metaDescription;
+
   return {
     title: seoTitle(service),
-    description: service.metaDescription,
+    description,
     alternates: {
       canonical: `/${service.slug}`,
     },
     openGraph: {
       title: seoTitle(service),
-      description: service.metaDescription,
+      description,
       url: `/${service.slug}`,
       type: "website",
       images: ["/opengraph-image"],
@@ -145,6 +201,9 @@ export default async function ServicePage({ params }: Props) {
   const repairFrom = repairFromPrice[service.slug] ?? null;
   const workLabel = service.slug.startsWith("ustanovka") ? "Установка" : "Ремонт";
   const guide = serviceGuides[service.slug];
+  const local = localSeo[service.slug];
+  const districts = local?.districts;
+  const cases = local?.cases ?? [];
   const faq = [
     ...service.faq,
     ...(guide?.extraFaq ?? []),
@@ -393,6 +452,62 @@ export default async function ServicePage({ params }: Props) {
                 {guide.errorCodesNote ? <p>{guide.errorCodesNote}</p> : null}
               </div>
             ) : null}
+          </div>
+        </section>
+      ) : null}
+
+      {districts ? (
+        <section className="section">
+          <div className="container service-intro">
+            <span className="section-label">Районы выезда</span>
+            <h2>{districts.heading}</h2>
+            <p>{districts.intro}</p>
+            <ul className="issue-list">
+              {districts.items.map((item) => (
+                <li key={item.name}>
+                  <CheckCircle2 aria-hidden="true" />
+                  <span>
+                    <strong>{item.name}</strong> — {item.places}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <p>{districts.region}</p>
+          </div>
+        </section>
+      ) : null}
+
+      {cases.length > 0 ? (
+        <section className="section">
+          <div className="container service-intro">
+            <span className="section-label">Из практики</span>
+            <h2>Примеры ремонта холодильников в Алматы</h2>
+            {cases.map((item) => (
+              <div key={item.title} className="service-guide-block">
+                <h3>{item.title}</h3>
+                {item.image ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={item.image}
+                    alt={item.imageAlt ?? item.title}
+                    loading="lazy"
+                    style={{ width: "100%", maxWidth: 640, height: "auto", borderRadius: 12 }}
+                  />
+                ) : null}
+                <p>
+                  <strong>Район:</strong> {item.district}
+                </p>
+                <p>
+                  <strong>Что случилось:</strong> {item.problem}
+                </p>
+                <p>
+                  <strong>Что сделали:</strong> {item.work}
+                </p>
+                <p>
+                  <strong>Результат:</strong> {item.result}
+                </p>
+              </div>
+            ))}
           </div>
         </section>
       ) : null}
